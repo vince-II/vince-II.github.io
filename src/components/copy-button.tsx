@@ -38,7 +38,7 @@ export const CopyButton = ({ value, fallbackTargetId }: CopyButtonProps) => {
   }
 
   return (
-    <button className="btn" type="button" onClick={copy} aria-live="polite">
+    <button className="btn btn--bare" type="button" onClick={copy} aria-live="polite">
       <span>{isCopied ? 'Copied' : 'Copy address'}</span>
     </button>
   )

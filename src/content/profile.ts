@@ -4,7 +4,7 @@ export type ProjectKind = 'product' | 'client website'
 
 /** One message on a case study's sequence: who sends it, what it is called, what it means. */
 export type Exchange = {
-  /** Index into the project's `lanes`: 0 is the left lifeline, 1 the right. */
+  /** Index into the project's `lanes`: which of the two parties sends this one. */
   from: 0 | 1
   label: string
   text: string

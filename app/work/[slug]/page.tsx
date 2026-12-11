@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { profile } from '@/content/profile'
-import { Message } from '@/components/message'
+import { toneOf } from '@/content/tones'
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -30,16 +30,18 @@ export default async function CasePage({ params }: Params) {
   const wide = project.shots.filter((shot) => shot.kind === 'desktop')
   const tall = project.shots.filter((shot) => shot.kind !== 'desktop')
 
+  const tone = toneOf(project.slug, position)
+
   return (
     <main id="main" data-page="case">
       <article>
-        <header className="sec sec--top case">
+        <header className="slab slab--top case" data-tone={tone}>
+          <span className="blob blob--case" aria-hidden="true" />
           <p className="crumb">
-            <a className="send" href="/work">
-              Work
+            <a className="chip chip--link" href="/work">
+              ← Work
             </a>
-            <span aria-hidden="true"> / </span>
-            {project.title}
+            <span className="chip">{project.status === 'live' ? 'Live' : 'In build'}</span>
           </p>
           <h1 className="case__title" style={{ viewTransitionName: `title-${project.slug}` }}>
             {project.title}
@@ -48,24 +50,26 @@ export default async function CasePage({ params }: Params) {
             <p className="statement" data-reveal="now">
               {project.summary[0]}
             </p>
-            <dl className="headers" data-reveal="now">
-              <div>
-                <dt>status</dt>
-                <dd>{project.status === 'live' ? 'Live' : 'In build'}</dd>
-              </div>
+            <dl className="case__facts" data-reveal="now">
               <div>
                 <dt>role</dt>
                 <dd>{project.role}</dd>
               </div>
               <div>
                 <dt>stack</dt>
-                <dd>{project.stack.join(', ')}</dd>
+                <dd className="chips">
+                  {project.stack.map((item) => (
+                    <span key={item} className="chip">
+                      {item}
+                    </span>
+                  ))}
+                </dd>
               </div>
               <div>
                 <dt>site</dt>
                 <dd>
                   {project.url ? (
-                    <a className="inline send" href={project.url} rel="noopener">
+                    <a className="link" href={project.url} rel="noopener">
                       {project.url.replace(/^https?:\/\//, '')}
                     </a>
                   ) : (
@@ -77,10 +81,12 @@ export default async function CasePage({ params }: Params) {
           </div>
         </header>
 
-        <section className="sec shots" aria-label="Screens">
+        <section className="slab shots" data-tone="paper" aria-label="Screens">
           {wide.map((shot) => (
             <figure key={shot.src} className="shot shot--wide" data-reveal>
-              <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async" />
+              <div className="shot__frame" data-settle>
+                <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async" />
+              </div>
               <figcaption>{shot.alt}</figcaption>
             </figure>
           ))}
@@ -88,7 +94,9 @@ export default async function CasePage({ params }: Params) {
             <div className="shots__tall">
               {tall.map((shot, index) => (
                 <figure key={shot.src} className="shot shot--tall" data-kind={shot.kind} data-reveal style={{ '--i': index } as React.CSSProperties}>
-                  <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async" />
+                  <div className="shot__frame" data-settle>
+                    <img src={shot.src} alt={shot.alt} width={shot.width} height={shot.height} loading="lazy" decoding="async" />
+                  </div>
                   <figcaption>{shot.alt}</figcaption>
                 </figure>
               ))}
@@ -96,29 +104,38 @@ export default async function CasePage({ params }: Params) {
           )}
         </section>
 
-        <section className="sec sec--built">
-          <h2 className="built__title">How it&rsquo;s built</h2>
+        <section className="slab built" data-tone={tone}>
+          <div className="slab__head">
+            <h2 data-reveal>How it&rsquo;s built</h2>
+          </div>
           <p className="built__note" data-reveal>
             {project.summary[1]}
           </p>
-          <ol className="exchanges">
-            {project.exchanges.map((exchange) => (
-              <li key={exchange.label} className="exchange" data-from={exchange.from === 0 ? 'a' : 'b'}>
-                <Message from={exchange.from === 0 ? 'a' : 'b'} who={project.lanes[exchange.from]} label={exchange.label} />
-                <p className="exchange__text" data-reveal>
-                  {exchange.text}
+          <ol className="steps">
+            {project.exchanges.map((exchange, index) => (
+              <li key={exchange.label} className="step" data-reveal style={{ '--i': index % 2 } as React.CSSProperties}>
+                <p className="step__route">
+                  <span className={exchange.from === 0 ? 'chip chip--strong' : 'chip chip--ink'}>{project.lanes[exchange.from]}</span>
+                  <span aria-hidden="true">→</span>
+                  <span className="sr">to</span>
+                  <span className="chip">{project.lanes[exchange.from === 0 ? 1 : 0]}</span>
                 </p>
+                <h3 className="step__label">{exchange.label}</h3>
+                <p className="step__text">{exchange.text}</p>
               </li>
             ))}
           </ol>
         </section>
 
         {next && next.slug !== project.slug && (
-          <nav className="sec next" aria-label="Next project">
+          <nav className="slab next" data-tone={toneOf(next.slug, position + 1)} aria-label="Next project">
             <a className="next__link" href={`/work/${next.slug}`}>
-              <span className="next__label">Next</span>
+              <span className="chip chip--ink">Next</span>
               <span className="next__title" style={{ viewTransitionName: `title-${next.slug}` }}>
                 {next.title}
+              </span>
+              <span className="next__arrow" aria-hidden="true">
+                →
               </span>
             </a>
           </nav>

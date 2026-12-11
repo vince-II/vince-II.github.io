@@ -1,14 +1,13 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
-import { Archivo, JetBrains_Mono } from 'next/font/google'
+import { Bricolage_Grotesque, JetBrains_Mono } from 'next/font/google'
 import { profile } from '@/content/profile'
 import { Motion } from '@/components/motion'
-import { Rails } from '@/components/rails'
 import { SiteFooter } from '@/components/site-footer'
 import { SiteNav } from '@/components/site-nav'
 import './globals.css'
 
-const sans = Archivo({ subsets: ['latin'], axes: ['wdth'], variable: '--f-sans', display: 'swap' })
+const sans = Bricolage_Grotesque({ subsets: ['latin'], variable: '--f-sans', display: 'swap' })
 const mono = JetBrains_Mono({ subsets: ['latin'], weight: ['400', '500'], variable: '--f-mono', display: 'swap' })
 
 const SUMMARY = 'Software engineer with a backend focus: Go, Node.js, Postgres and AWS. Full stack when the product needs it.'
@@ -31,7 +30,7 @@ export const metadata: Metadata = {
   icons: { icon: '/avatar.png', apple: '/avatar.png' },
 }
 
-export const viewport: Viewport = { themeColor: '#f1f2f4', viewportFit: 'cover' }
+export const viewport: Viewport = { themeColor: '#fff8ea', viewportFit: 'cover' }
 
 // Runs before paint: turns motion on unless the visitor asked for less, and backs out if the script never arrives.
 const BOOT = `(function(){var h=document.documentElement;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;h.classList.add('motion');setTimeout(function(){if(!window.__motion)h.classList.remove('motion')},4000)})()`
@@ -60,7 +59,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <SiteNav />
-        <Rails />
         {children}
         <SiteFooter />
         <Motion />

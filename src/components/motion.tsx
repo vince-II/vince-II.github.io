@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import gsap from 'gsap'
+import { Draggable } from 'gsap/Draggable'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 declare global {
@@ -10,8 +11,9 @@ declare global {
   }
 }
 
-/** Marks elements as they scroll into view; CSS does the drawing. */
+/** Reveals: anything marked data-reveal drops in once, when it scrolls into view. */
 const watchReveals = () => {
+  const targets = document.querySelectorAll('[data-reveal]:not([data-reveal="now"])')
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
@@ -20,96 +22,83 @@ const watchReveals = () => {
         observer.unobserve(entry.target)
       }
     },
-    { rootMargin: '0px 0px -10% 0px' },
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
   )
-  document.querySelectorAll('[data-reveal], .msg').forEach((element) => observer.observe(element))
+  targets.forEach((target) => observer.observe(target))
   return () => observer.disconnect()
 }
 
-/** Home only: the II in the name grows into the two lifelines while the hero is pinned. */
-const openTheLine = (html: HTMLElement) => {
+/** Hero stickers: each can be picked up and moved, and drifts at its own speed as the page scrolls. */
+const playWithStickers = () => {
   const hero = document.querySelector<HTMLElement>('.hero')
-  const stage = document.querySelector<HTMLElement>('.hero__stage')
-  const bars = [...document.querySelectorAll<HTMLElement>('.ii__bar')]
-  const rails = [...document.querySelectorAll<HTMLElement>('.rail')]
-  if (!hero || !stage || bars.length < 2 || rails.length < 2) {
-    html.classList.add('open')
-    return
-  }
-
-  const start = (index: number) => {
-    const bar = bars[index]
-    const rail = rails[index]
-    if (!bar || !rail) return { x: 0, y: 0, scaleX: 1, scaleY: 1 }
-    // Layout offsets, not client rects: the intro is still moving the name when this first runs.
-    let left = 0
-    let top = 0
-    for (let node: HTMLElement | null = bar; node && node !== stage; node = node.offsetParent as HTMLElement | null) {
-      left += node.offsetLeft
-      top += node.offsetTop
-    }
-    const stickyTop = parseFloat(getComputedStyle(stage).top) || 0
-    return {
-      x: stage.offsetLeft + left - rail.offsetLeft,
-      y: stickyTop + top,
-      scaleX: bar.offsetWidth / rail.offsetWidth,
-      scaleY: bar.offsetHeight / rail.offsetHeight,
-    }
-  }
-
-  html.classList.add('rest')
-  const timeline = gsap.timeline({
-    scrollTrigger: {
-      trigger: hero,
-      start: 0,
-      end: () => hero.offsetHeight - stage.offsetHeight,
-      scrub: 0.5,
-      invalidateOnRefresh: true,
-      onUpdate: (self) => {
-        html.classList.toggle('open', self.progress > 0.98)
-        // At rest the name shows its own crisp bars; the lifelines take over once the scroll starts.
-        html.classList.toggle('rest', self.progress < 0.002)
-      },
+  if (!hero) return
+  // Touch screens keep the stickers still, so a swipe over one still scrolls the page.
+  if (matchMedia('(hover: hover)').matches) Draggable.create('.sticker', {
+    bounds: hero,
+    zIndexBoost: true,
+    onPress() {
+      this.target.classList.add('held')
+    },
+    onRelease() {
+      this.target.classList.remove('held')
     },
   })
-
-  rails.forEach((rail, index) => {
-    timeline
-      .fromTo(
-        rail,
-        {
-          x: () => start(index).x,
-          y: () => start(index).y,
-          scaleX: () => start(index).scaleX,
-          scaleY: () => start(index).scaleY,
-          transformOrigin: '0 0',
-        },
-        { y: 0, scaleY: 1, scaleX: 3, duration: 0.5, ease: 'power2.inOut' },
-        0,
-      )
-      .to(rail, { x: 0, scaleX: 1, duration: 0.5, ease: 'power3.inOut' }, 0.5)
+  gsap.utils.toArray<HTMLElement>('.sticker__drift').forEach((drift) => {
+    const speed = Number(drift.dataset.speed ?? 1)
+    gsap.to(drift, { y: -140 * speed, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.4 } })
   })
-  timeline
-    .to('.hero__move', { yPercent: -125, duration: 0.34, ease: 'power2.in', stagger: 0.04 }, 0.02)
-    .to('.hero__status, .hero__intro', { autoAlpha: 0, duration: 0.2 }, 0)
+  gsap.to('.hero__name', { yPercent: 14, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.4 } })
+}
 
-  document.fonts.ready.then(() => ScrollTrigger.refresh())
+/** Work cards: as the next card lands, the one under it sinks back and its screenshot straightens. */
+const stackCards = () => {
+  const items = gsap.utils.toArray<HTMLElement>('.stack__item')
+  items.forEach((item, index) => {
+    const card = item.querySelector<HTMLElement>('.card')
+    const shot = item.querySelector<HTMLElement>('.card__shot')
+    const next = items[index + 1]
+    if (shot) {
+      gsap.fromTo(shot, { rotate: 7, yPercent: 10 }, { rotate: -2, yPercent: 0, ease: 'none', scrollTrigger: { trigger: item, start: 'top bottom', end: 'top 20%', scrub: 0.4 } })
+    }
+    if (card && next) {
+      gsap.to(card, { scale: 0.93, ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 15%', scrub: 0.3 } })
+    }
+  })
+}
+
+/** Case study screens straighten as they arrive. */
+const settleShots = () => {
+  gsap.utils.toArray<HTMLElement>('[data-settle]').forEach((shot, index) => {
+    const from = index % 2 === 0 ? -3 : 3
+    gsap.fromTo(shot, { rotate: from }, { rotate: 0, ease: 'none', scrollTrigger: { trigger: shot, start: 'top bottom', end: 'top 35%', scrub: 0.4 } })
+  })
+}
+
+/** The header steps aside while reading down and comes back on the way up. */
+const tuckHeader = (html: HTMLElement) => {
+  ScrollTrigger.create({
+    start: 0,
+    end: 'max',
+    onUpdate: (self) => html.classList.toggle('tucked', self.direction === 1 && self.scroll() > 160),
+  })
 }
 
 export const Motion = () => {
   useEffect(() => {
     const html = document.documentElement
     window.__motion = true
-    const stopReveals = watchReveals()
-
-    if (!html.classList.contains('motion')) {
-      html.classList.add('ready', 'open')
-      return stopReveals
-    }
-
-    gsap.registerPlugin(ScrollTrigger)
-    const context = gsap.context(() => openTheLine(html))
     html.classList.add('ready')
+    if (!html.classList.contains('motion')) return
+
+    gsap.registerPlugin(ScrollTrigger, Draggable)
+    const stopReveals = watchReveals()
+    const context = gsap.context(() => {
+      tuckHeader(html)
+      playWithStickers()
+      stackCards()
+      settleShots()
+    })
+    document.fonts.ready.then(() => ScrollTrigger.refresh())
 
     return () => {
       stopReveals()

@@ -12,14 +12,14 @@ export const SiteNav = () => {
   const path = usePathname()
   return (
     <header className="frame">
-      <a className="frame__name send" href="/" aria-current={path === '/' ? 'page' : undefined}>
+      <a className="frame__name" href="/" aria-current={path === '/' ? 'page' : undefined}>
         Vince Nery II
       </a>
       <nav aria-label="Main">
         <ul className="frame__nav">
           {LINKS.map((link) => (
             <li key={link.href}>
-              <a className="send" href={link.href} aria-current={link.match(path) ? 'page' : undefined}>
+              <a href={link.href} aria-current={link.match(path) ? 'page' : undefined}>
                 {link.label}
               </a>
             </li>
