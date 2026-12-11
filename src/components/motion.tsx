@@ -57,6 +57,7 @@ const openTheLine = (html: HTMLElement) => {
     }
   }
 
+  html.classList.add('rest')
   const timeline = gsap.timeline({
     scrollTrigger: {
       trigger: hero,
@@ -64,7 +65,11 @@ const openTheLine = (html: HTMLElement) => {
       end: () => hero.offsetHeight - stage.offsetHeight,
       scrub: 0.5,
       invalidateOnRefresh: true,
-      onUpdate: (self) => html.classList.toggle('open', self.progress > 0.98),
+      onUpdate: (self) => {
+        html.classList.toggle('open', self.progress > 0.98)
+        // At rest the name shows its own crisp bars; the lifelines take over once the scroll starts.
+        html.classList.toggle('rest', self.progress < 0.002)
+      },
     },
   })
 

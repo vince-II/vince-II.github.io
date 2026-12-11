@@ -171,7 +171,8 @@ html.motion .hero__status, html.motion .hero__intro { animation: fade .8s var(--
 /* The numeral, drawn as two bars so they can become the lifelines. */
 .ii { display: inline-flex; gap: .125em; height: .69em; margin-left: .06em; vertical-align: baseline; }
 .ii__bar { width: .165em; background: var(--ink); }
-html.motion .ii__bar { visibility: hidden; }
+html.motion.ready:not(.rest) .ii__bar { visibility: hidden; }
+html.motion.rest .rail, html.motion.rest .ping { visibility: hidden; }
 
 /* ---------- About ---------- */
 .sec--about { padding-top: 24px; }
@@ -285,10 +286,18 @@ html.motion .sec--about { position: relative; margin-top: -58svh; }
 ::view-transition-group(*) { animation-duration: .6s; animation-timing-function: var(--ease); }
 
 /* ---------- Phones ---------- */
+/* Tall windows wider than a phone (tablets, a narrow browser): the name stacks to three lines and fills the height. */
+@media (min-width: 761px) and (max-aspect-ratio: 9 / 10) {
+  .hero__stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; row-gap: 28px; }
+  .hero__intro { max-width: 34rem; align-self: center; }
+  .hero__tag { font-size: clamp(2rem, 4.4vw, 3.2rem); line-height: 1.1; letter-spacing: -.025em; }
+  .hero__name { font-size: min(28.5vw, 26svh); }
+  .hero__line { white-space: normal; }
+  .ii { display: flex; margin: .14em 0 0 .045em; }
+}
 @media (max-width: 760px) {
   :root { --header-h: 52px; }
   .frame__nav { gap: 18px; }
-  .hero { height: calc(165svh - var(--header-h)); }
   .hero { height: calc(155svh - var(--header-h)); }
   .hero__stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; row-gap: 22px; }
   .hero__intro { max-width: 21rem; align-self: center; }
