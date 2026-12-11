@@ -34,7 +34,7 @@ const documentLines = (project: Project): Line[] => [
     ? [
         null,
         <>
-          <Token kind="keyword">##</Token> <span className={styles.subheading}>What it does</span>
+          <Token kind="keyword">##</Token> <span className={styles.subheading}>How it&apos;s built</span>
         </>,
         ...project.highlights.map((item) => (
           <>

@@ -5,7 +5,7 @@ import { CursorProvider, EditorPage, Explorer, StatusBar, TitleBar } from '@/ui'
 
 export const metadata: Metadata = {
   title: 'Work · Vince Nery II',
-  description: 'Kaslu Work, RollNight and Popback: products Vince Nery II is building at his studio, Kaslu.',
+  description: 'Kaslu Work, KasluDesk, RollNight and Popback: products Vince Nery II is building at his studio, Kaslu.',
   alternates: { canonical: '/work' },
 }
 

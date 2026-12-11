@@ -9,9 +9,9 @@ export type Project = {
   url?: string
   status: ProjectStatus
   kind: ProjectKind
-  /** One or two sentences for the case study. */
+  /** What the product is, then who builds it. */
   summary?: string[]
-  /** What it does, one line each. */
+  /** How it's built: engineering decisions, one line each. */
   highlights?: string[]
   /** Screenshots under public/. `phone` shots are bare screens and get a device frame. */
   shots?: { src: string; alt: string; kind: 'phone' | 'device' | 'desktop'; width: number; height: number }[]
@@ -74,7 +74,7 @@ export const profile = {
   ],
   openToWork: true,
   closingNote: [
-    'Mostly backend: APIs, queues and data models.',
+    'About two years as a software engineer. Mostly backend: APIs, queues and data models.',
     'Full stack when the product needs it, AI features included.',
   ],
   // Add company names and dates here, e.g. { title, at: 'Acme AI', when: '2024 - now', work }
@@ -90,16 +90,18 @@ export const profile = {
       url: 'https://kasluwork.com.au',
       status: 'building',
       kind: 'product',
-      role: 'Founder, one of two engineers',
+      role: 'Founder, design and engineering',
+      stack: ['TypeScript', 'React Native (Expo)', 'Next.js', 'Postgres + PostGIS (Supabase)', 'Cloudflare Workers'],
       summary: [
-        'Rostering and geofenced clock-in for Australian hospitality: cafés, restaurants and pubs.',
-        'A Kaslu product, built by a team of four. I founded it and write the code with one other engineer.',
+        'Rostering and geofenced clock-in for Australian hospitality: cafés, restaurants and pubs. Managers cost every shift under the venue\'s award, and staff clock in only from inside the venue.',
+        'A Kaslu product, built by a small team. I founded it and lead its design and engineering.',
       ],
       highlights: [
-        'Managers build the week on a people grid, with the wage cost of every shift under the venue\'s award.',
-        'Auto-schedule (beta) drafts the roster, then publish checks catch problems before it goes out.',
-        'Staff clock in from their phone or the venue tablet, and only from inside the venue.',
-        'One dashboard across venues: who is on now, open shifts, and swaps and leave to approve.',
+        'The server decides every clock-in. The phone proposes one, and a Postgres function accepts, rejects or flags it in a single transaction after a PostGIS check against the venue\'s fence.',
+        'Clock events are append-only. A correction is a new row that supersedes the old one, so the timesheet history holds up as payroll evidence.',
+        'Offline-first: the phone, the staff web app and the venue tablet each queue clock-ins locally and send them when the connection returns.',
+        'Every table is tenant-scoped with row-level security, and database tests prove one venue cannot read another\'s data.',
+        'Award costing and roster rules live in one shared, separately tested TypeScript package.',
       ],
       shots: [
         { src: '/work/kasluwork/dashboard.webp', alt: 'Kaslu manager dashboard across four venues', kind: 'desktop', width: 1400, height: 1058 },
@@ -113,16 +115,17 @@ export const profile = {
       status: 'building',
       kind: 'product',
       role: 'Founder, design and engineering',
+      stack: ['TypeScript', 'Next.js', 'Cloudflare Workers', 'D1 (SQLite)', 'R2'],
       summary: [
-        'The app Kaslu sets up for each client business: enquiries, jobs, quotes, invoices and reviews in one place.',
+        'The app Kaslu sets up for each client business: enquiries, jobs, quotes, invoices and reviews in one place, with automations that send replies and reminders under the business\'s own name.',
         'Part of Kaslu, my studio at kaslu.com.au, which builds websites and automations for small businesses.',
       ],
       highlights: [
-        'Every enquiry lands in one inbox, and customers\' email replies come back into the same thread.',
-        'Jobs and a calendar, with booking reminders sent the night before.',
-        'Quotes and invoices customers open from a link, with nudges on quotes and reminders on overdue invoices.',
-        'Automations send instant replies, reminders and review requests in the business\'s own words, under its own logo.',
-        'Owners and staff get their own logins. Staff can\'t change settings or delete work.',
+        'Customer email replies land back in the right thread. Each customer gets a private reply address, and the Worker\'s email handler routes incoming mail to their conversation.',
+        'One codebase serves every client business. Each query is scoped to the signed-in business, and a request for another business\'s record returns a 404.',
+        'Sign-in uses passkeys, with separate owner and staff roles. Staff can\'t change settings or delete work.',
+        'Automations run as scheduled jobs that check their own on/off switch and record every run.',
+        'Moved from Laravel to Next.js on Cloudflare Workers in November 2026. Tests run inside the Workers runtime against the database, with browser and accessibility checks on desktop and phone.',
       ],
       shots: [
         { src: '/work/kasludesk/today.webp', alt: 'KasluDesk Today screen for Harlow Carpentry, with example data', kind: 'desktop', width: 1400, height: 972 },
@@ -135,15 +138,16 @@ export const profile = {
       status: 'building',
       kind: 'product',
       role: 'Founder, iOS app and backend',
+      stack: ['Swift 6', 'SwiftUI', 'AVFoundation', 'Core Image', 'Cloudflare Workers', 'D1', 'R2'],
       summary: [
-        'The event camera guests scan into. A disposable-camera night for birthdays, weddings and parties.',
-        'A Kaslu product.',
+        'The event camera guests scan into. A disposable-camera night for birthdays, weddings and parties: the host sets the look and the number of shots, and nobody sees the photos until the reveal time.',
+        'A Kaslu product. iPhone only for now.',
       ],
       highlights: [
-        'The host creates an event and sets the number of shots, the theme, the timestamp style and the vibe.',
-        'Guests scan the host\'s QR code and shoot in that look from the iOS app.',
-        'Photos upload as they are taken and survive a bad connection.',
-        'Nobody sees them until the reveal time, then everyone does. The host picks favourites, and photos are deleted 30 days later.',
+        'Photos are saved on the phone first and sent by a background upload session, so they still arrive after a bad connection or after the app is closed.',
+        'Each photo gets its own short-lived signed upload URL and a client-generated ID, so a retry never creates a duplicate.',
+        'The film looks are rendered on the device with Core Image. The server stores photos and never processes them.',
+        'A scheduled job enforces the 7 or 30 day expiry: it deletes the files, then the records, then sweeps again for uploads that arrived late.',
       ],
       shots: [
         { src: '/work/rollnight/event-card.webp', alt: 'RollNight event invite for Sam turns 30, with a Step inside button', kind: 'phone', width: 480, height: 1044 },
@@ -157,15 +161,16 @@ export const profile = {
       status: 'building',
       kind: 'product',
       role: 'Founder, product and engineering',
+      stack: ['TypeScript', 'Next.js', 'Cloudflare Workers', 'Postgres (Supabase)', 'OpenAPI'],
       summary: [
-        'Loyalty cards and marketing that bring customers back to independent venues.',
+        'Loyalty cards and marketing that bring customers back to independent venues. Customers join from a QR code at the counter with a first name and an email or mobile, and staff scan the card to add stamps or points.',
         'A Kaslu product, sister to Kaslu Work and sold to the same venues.',
       ],
       highlights: [
-        'A QR code at the counter: customers join with a first name and an email or mobile, with real consent.',
-        'Their card lands in Apple Wallet or Google Wallet. Nothing to install, no password.',
-        'Staff scan the card from their phone\'s browser to add stamps or points.',
-        'Welcome, birthday and win-back messages send themselves, and the venue owns its customer list.',
+        'The loyalty ledger is append-only. Balances are derived from it, and a correction is a new row that reverses an earlier one.',
+        'Tests fire two scans at the same moment to prove a reward is never given twice.',
+        'Consent is stored as a record of channel, time, source and exact wording. Every message goes through one send path that checks consent, frequency and quiet hours.',
+        'The API is contract-first: types and validators are generated from an OpenAPI spec, and the build fails if the code drifts from it.',
       ],
       shots: [
         { src: '/work/popback/join.webp', alt: 'Popback join page for Brew Lane Surry Hills', kind: 'phone', width: 480, height: 923 },
