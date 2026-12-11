@@ -1,6 +1,9 @@
 # Vince Nery II portfolio
 
-A one-page portfolio styled as a Dracula code editor. Next.js, static export, no runtime server.
+A portfolio drawn as a sequence diagram. The II in the name becomes two lifelines, and every
+section is a message passing between them. Next.js, static export, no runtime server.
+
+`DESIGN.md` holds the concept, the palette, the type and the motion rules.
 
 ## Run it
 
@@ -8,31 +11,31 @@ A one-page portfolio styled as a Dracula code editor. Next.js, static export, no
     npm run dev        # http://localhost:3000
     npm run build      # writes the static site to out/
 
-Deploy on Vercel as a normal Next.js project, or upload `out/` to any static host.
+Pushing to `main` deploys `out/` to GitHub Pages.
 
 ## Edit content
 
-Everything you'd change lives in `src/content/profile.ts`: tagline, focus, stack, roles, projects, contact.
-Roles take an optional `at` and `when`, which show up in `experience.yml` as soon as you fill them in.
-Replace `public/avatar.png` to change the avatar. Product screenshots live in `public/work/<project>/`.
+Everything you'd change lives in `src/content/profile.ts`: tagline, statement, stack, roles,
+projects and contact.
+
+- Roles take an optional `at` and `when`.
+- Each project has a `line` for the work index, a `call` shown on its row, two `lanes` (the
+  parties on its case study) and `exchanges`: the engineering decisions, each sent by one lane.
+- Product screenshots live in `public/work/<project>/`. Replace `public/avatar.png` to change the portrait.
 
 ## Structure
 
-The UI library in `src/ui` follows atomic design. Each level only imports from the levels below it.
+    app/                    layout, home, /work, /work/[slug], 404, sitemap, robots
+    app/globals.css         tokens and every style, in page order
+    src/content/profile.ts  all copy and data
+    src/components/
+      message.tsx           one arrow of the sequence
+      rails.tsx             the two lifelines
+      work-list.tsx         the project index and its pointer preview
+      motion.tsx            reveals, the II opening on scroll, the preview follower
+      site-nav.tsx, site-footer.tsx, copy-button.tsx
 
-    src/ui/
-      atoms/       Token, CodeLine, FileBadge, Avatar, Icon, IconSwap, Caret, WindowDots, StatusLabel
-      molecules/   Tab, FileLink, CodeBlock, LinkLine, CopyButton, KeyValue, ShellPrompt
-      organisms/   TitleBar, Explorer, EditorPane, StatusBar
-      templates/   EditorWindow   (layout only, content comes in through slots)
-      lib/         cursor context shared by EditorPane and StatusBar, enter-delay helper
-    src/features/portfolio/components/
-                   AboutFile, ExperienceFile, WorkFile, ReadingFile, ContactBar,
-                   CaseStudy, Shots, WorkIndex
-    app/           layout and page, which wire profile data into the template
-
-The four `*File` components are only used on this page, so they stay in `features/portfolio`
-instead of `src/ui`. If a second page needs one, move it down into `src/ui` at its level and
-make it take its data through props.
+Internal links are plain `<a>` tags on purpose: the browser's cross-document view transitions
+carry the lifelines and project titles from page to page.
 
 `legacy/` holds the earlier single-file HTML versions.

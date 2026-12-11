@@ -1,24 +1,28 @@
 import type { Metadata } from 'next'
 import { profile } from '@/content/profile'
-import { ContactBar, filesFor, WorkIndex } from '@/features/portfolio'
-import { CursorProvider, EditorPage, Explorer, StatusBar, TitleBar } from '@/ui'
+import { Message } from '@/components/message'
+import { WorkList } from '@/components/work-list'
 
 export const metadata: Metadata = {
-  title: 'Work · Vince Nery II',
-  description: 'Kaslu Work, KasluDesk, RollNight and Popback: products Vince Nery II is building at his studio, Kaslu.',
+  title: 'Work',
+  description: 'Kaslu Work, KasluDesk, RollNight and Popback: four products Vince Nery II is building at his studio, Kaslu, and how each one is put together.',
   alternates: { canonical: '/work' },
 }
 
 export default function WorkPage() {
   return (
-    <CursorProvider initial={{ line: 1, language: 'Markdown' }}>
-      <EditorPage
-        titleBar={<TitleBar path="~/vince-nery-ii/work · portfolio" actions={<ContactBar contact={profile.contact} />} />}
-        explorer={<Explorer root="vince-nery-ii" files={filesFor('/work')} />}
-        statusBar={<StatusBar branch="main" status={profile.openToWork ? 'open to work' : 'heads down'} />}
-      >
-        <WorkIndex projects={profile.projects} />
-      </EditorPage>
-    </CursorProvider>
+    <main id="main" data-page="work">
+      <section className="sec sec--top">
+        <Message from="a" who="you" label="GET /work" />
+        <Message from="b" who="vince" label={`200 OK, ${profile.projects.length} products`} />
+        <div className="lede">
+          <h1 className="lede__title">Work</h1>
+          <p className="lede__text" data-reveal="now">
+            Four products from Kaslu, my studio. All four are still in build, so each page shows what exists today and how it is put together.
+          </p>
+        </div>
+        <WorkList projects={profile.projects} />
+      </section>
+    </main>
   )
 }

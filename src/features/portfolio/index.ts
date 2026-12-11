@@ -1,8 +1,0 @@
-export { AboutFile } from './components/about-file'
-export { ContactBar } from './components/contact-bar'
-export { ExperienceFile } from './components/experience-file'
-export { WorkFile } from './components/work-file'
-export { CaseStudy } from './components/case-study'
-export { WorkIndex } from './components/work-index'
-export { BACKLINKS, filesFor, linkTo, type PagePath } from './files'
-export { ReadingFile } from './components/reading-file'
